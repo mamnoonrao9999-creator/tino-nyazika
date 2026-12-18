@@ -1,16 +1,34 @@
+import { useState, useRef } from "react";
+
 const CAL = "https://calendly.com/tinonyazika/strategic-call-w-tino?month=2026-10";
 
-// YouTube video ID from https://youtu.be/E1u5AZ8oiNQ
-const YT_ID = "E1u5AZ8oiNQ";
+const DRIVE_FILE_ID = "1PrnF4sEuQCDj_LCDRcuJeOaFsnyTzU9C";
 
-// Direct embed — YouTube shows its own thumbnail + play button (pointer cursor)
-const YT_EMBED = `https://www.youtube.com/embed/${YT_ID}?rel=0&modestbranding=1&playsinline=1`;
+// Direct link (works under ~25MB; auto-falls back if it fails)
+const DRIVE_VIDEO_URL = `https://drive.google.com/uc?export=view&id=${DRIVE_FILE_ID}`;
+
+// Fallback: Drive preview iframe (plays any size, but shows Drive's play button)
+const DRIVE_EMBED = `https://drive.google.com/file/d/${DRIVE_FILE_ID}/preview`;
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 const btn =
   "inline-flex items-center justify-center rounded-full px-7 py-3 text-sm font-semibold tracking-wide transition-colors";
 
 export default function Hero() {
+  const [playing, setPlaying] = useState(false);
+  const [fallback, setFallback] = useState(false); // switch to iframe if direct link fails
+  const videoRef = useRef(null);
+
+  const handlePlay = () => {
+    setPlaying(true);
+    setTimeout(() => {
+      videoRef.current?.play().catch(() => {
+        // Direct link failed → auto fallback
+        setFallback(true);
+      });
+    }, 50);
+  };
+
   return (
     <section className="bg-secondary px-6 pb-20 pt-8 text-secondary-foreground">
       <div className="mx-auto max-w-6xl">
@@ -32,17 +50,47 @@ export default function Hero() {
         </p>
       </div>
 
-      {/* Direct YouTube embed — no custom thumbnail, no click logic */}
+      {/* Video area */}
       <div className="mx-auto mt-12 max-w-6xl overflow-hidden rounded-[12px] border border-secondary-foreground/15">
         <div className="relative aspect-video">
-          <iframe
-            src={YT_EMBED}
-            title="Watch the Video"
-            className="absolute inset-0 h-full w-full"
-            allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            loading="lazy"
-          />
+          {!playing ? (
+            <button
+              type="button"
+              onClick={handlePlay}
+              className="absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center bg-secondary-foreground/5"
+              aria-label="Play video"
+            >
+              <img
+                src="/TINO NYAZIKA.png"
+                alt="Video thumbnail"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <span className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-primary text-3xl text-primary-foreground shadow-lg">
+                ▶
+              </span>
+            </button>
+          ) : fallback ? (
+            // Fallback: Drive iframe (shows Drive play button, but always plays)
+            <iframe
+              src={`${DRIVE_EMBED}?autoplay=1`}
+              title="Watch the Video"
+              className="absolute inset-0 h-full w-full"
+              allow="autoplay; fullscreen"
+              allowFullScreen
+            />
+          ) : (
+            // Direct link: custom play button, no Drive UI (only <25MB works)
+            <video
+              ref={videoRef}
+              src={DRIVE_VIDEO_URL}
+              controls
+              autoPlay
+              muted
+              playsInline
+              className="absolute inset-0 h-full w-full"
+              onError={() => setFallback(true)}
+            />
+          )}
         </div>
       </div>
 
