@@ -1,4 +1,11 @@
 const CAL = "https://calendly.com/tinonyazika/strategic-call-w-tino?month=2026-10";
+
+
+// const DRIVE_FILE_ID = "https://drive.google.com/file/d/1PrnF4sEuQCDj_LCDRcuJeOaFsnyTzU9C/view";
+const DRIVE_FILE_ID = "1PrnF4sEuQCDj_LCDRcuJeOaFsnyTzU9C";
+const DRIVE_EMBED = `https://drive.google.com/file/d/${DRIVE_FILE_ID}/preview`;
+
+
 const LOOM = "https://www.loom.com/share/2bde08e064e444d79cfe3b0498447a8a";
 const LOOM_EMBED = "https://www.loom.com/embed/2bde08e064e444d79cfe3b0498447a8a";
 
@@ -31,16 +38,17 @@ export default function Hero() {
       <div className="mx-auto mt-12 max-w-6xl overflow-hidden rounded-[12px] border border-secondary-foreground/15">
         <div className="relative aspect-video">
           <iframe
-            src={LOOM_EMBED}
-            title="Watch the Loom"
-            className="absolute inset-0 h-full w-full"
+            src={DRIVE_EMBED}
+            // src={LOOM_EMBED}
+            title="Watch the Video"
+            className="absolute inset-0 h-full w-full cursor-pointer"
             allowFullScreen
             loading="lazy"
           />
         </div>
       </div>
 
-      <div className="mt-10 flex flex-wrap justify-center gap-4">
+      {/* <div className="mt-10 flex flex-wrap justify-center gap-4">
         <a
           href={CAL}
           {...ext}
@@ -55,7 +63,21 @@ export default function Hero() {
         >
           Watch the Loom
         </a>
+      </div> */}
+
+      <div className="mt-8 flex flex-col items-center gap-4">
+        <a
+          href={CAL}
+          {...ext}
+          className={`${btn} bg-primary text-primary-foreground hover:bg-primary/85`}
+        >
+          Book a call
+        </a>
+        <p className="text-xs tracking-wide text-secondary-foreground/60">
+          Free 30-min strategy call · No commitment
+        </p>
       </div>
+
     </section>
   );
 }
